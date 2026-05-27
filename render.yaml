@@ -1,0 +1,21 @@
+services:
+  - type: web
+    name: dental-saas
+    env: python
+
+    buildCommand: pip install -r requirements.txt
+
+    startCommand: gunicorn run:app --bind 0.0.0.0:$PORT
+
+    envVars:
+      - key: FLASK_ENV
+        value: production
+
+      - key: SECRET_KEY
+        generateValue: true
+
+      - key: WHATSAPP_MODE
+        value: simulated
+
+      - key: DATABASE_URL
+        value: sqlite:///instance/dental.db

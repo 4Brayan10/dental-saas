@@ -1,0 +1,49 @@
+/* ── Variables del sistema ─────────────────────────── */
+:root {
+  --dental-green:    #0F6E56;
+  --dental-green-lt: #E1F5EE;
+  --sidebar-w:       220px;
+}
+
+/* ── Sidebar ──────────────────────────────────────── */
+.sidebar-nav .nav-link {
+  color: #444;
+  border-radius: 8px;
+  padding: .5rem .75rem;
+  font-size: .875rem;
+  transition: background .15s, color .15s;
+}
+.sidebar-nav .nav-link:hover  { background: var(--dental-green-lt); color: var(--dental-green); }
+.sidebar-nav .nav-link.active { background: var(--dental-green-lt); color: var(--dental-green); font-weight: 500; }
+
+/* ── Tarjetas de métricas ─────────────────────────── */
+.metric-card {
+  border: 0.5px solid #e0e0e0;
+  border-radius: 12px;
+  padding: 1.25rem;
+  background: #fff;
+}
+.metric-card .metric-value { font-size: 2rem; font-weight: 500; color: var(--dental-green); }
+.metric-card .metric-label { font-size: .8rem; color: #888; margin-top: .25rem; }
+
+/* ── Tabla de pacientes ───────────────────────────── */
+.patient-row:hover   { background: var(--dental-green-lt); cursor: pointer; }
+.status-badge        { font-size: .7rem; padding: 3px 10px; border-radius: 20px; font-weight: 500; }
+.status-scheduled   { background: #E6F1FB; color: #185FA5; }
+.status-confirmed   { background: #EAF3DE; color: #3B6D11; }
+.status-completed   { background: #F1EFE8; color: #5F5E5A; }
+.status-cancelled   { background: #FCEBEB; color: #A32D2D; }
+
+/* ── Calendario FullCalendar ──────────────────────── */
+#calendar              { height: 650px; }
+.fc-toolbar-title     { font-size: 1rem !important; font-weight: 500; }
+.fc-button-primary    { background: var(--dental-green) !important; border-color: var(--dental-green) !important; }
+.fc-event             { cursor: pointer; border-radius: 4px !important; font-size: .75rem; }
+
+/* ── Login page ───────────────────────────────────── */
+.login-wrapper {
+  min-height: 100vh; display: flex;
+  align-items: center; justify-content: center;
+  background: #f8fffe;
+}
+.login-card { width: 100%; max-width: 420px; border-radius: 16px; border: 0.5px solid #e0e0e0; padding: 2.5rem; }

@@ -1,0 +1,119 @@
+{% extends "base.html" %}
+
+{% block title %}Pacientes | DentalSaaS{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <div>
+        <h2 class="mb-1 text-dark" style="font-weight: 600;">Pacientes</h2>
+        <p class="text-muted mb-0 small">{{ pagination.total }} pacientes activos registrados</p>
+    </div>
+    <div>
+        <a href="{{ url_for('patients.new_patient') }}" class="btn text-white px-4 py-2" style="background-color: #0F6E56; font-weight: 500;">
+            Nuevo paciente
+        </a>
+    </div>
+</div>
+
+<div class="mb-4" style="max-width: 400px;">
+    <form method="GET" action="{{ url_for('patients.index') }}" class="d-flex">
+        <input type="text" name="q" class="form-control border-0 bg-transparent ps-0" placeholder="Buscar por nombre, teléfono o correo..." value="{{ search }}" style="box-shadow: none; border-bottom: 1px solid #dee2e6 !important; border-radius: 0;">
+    </form>
+</div>
+
+<div class="table-responsive">
+    <table class="table table-borderless align-middle" style="color: #333;">
+        <thead>
+            <tr class="text-muted small" style="letter-spacing: 0.5px;">
+                <th scope="col" class="fw-semibold">PACIENTE</th>
+                <th scope="col" class="fw-semibold">TELÉFONO</th>
+                <th scope="col" class="fw-semibold">EDAD</th>
+                <th scope="col" class="fw-semibold">ÚLTIMA CITA</th>
+                <th scope="col" class="fw-semibold">ESTADO</th>
+                <th scope="col" class="fw-semibold">ACCIONES</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for patient in patients %}
+            <tr class="border-bottom">
+                <td class="py-3">
+                    <div class="d-flex align-items-center">
+                        <div class="rounded-circle d-flex align-items-center justify-content-center text-dark" style="width: 40px; height: 40px; background-color: #e2f4f1; font-weight: 500; font-size: 0.9rem; margin-right: 15px;">
+                            {{ patient.first_name[0] }}{{ patient.last_name[0] }}
+                        </div>
+                        <div>
+                            <div class="fw-medium text-dark">{{ patient.full_name }}</div>
+                            <div class="text-muted small">{{ patient.email or '—' }}</div>
+                        </div>
+                    </div>
+                </td>
+                <td class="py-3 text-muted small">{{ patient.phone or '—' }}</td>
+                <td class="py-3 text-muted small">
+                    {% if patient.date_of_birth %}
+                        {{ patient.age|default('—') }}
+                    {% else %}
+                        —
+                    {% endif %}
+                </td>
+                <td class="py-3 text-muted small">
+                    {% set sorted_appts = patient.appointments.all()|sort(attribute='date_time', reverse=True) %}
+                    {% set last_appt = sorted_appts|first if sorted_appts else None %}
+                    {% if last_appt %}
+                        {{ last_appt.date_time.strftime('%d/%m/%Y') }}
+                    {% else %}
+                        —
+                    {% endif %}
+                </td>
+                <td class="py-3">
+                    {% if patient.is_active %}
+                        <span class="badge rounded-pill" style="background-color: #e2f4f1; color: #0F6E56; font-weight: 500; padding: 0.5em 1em;">Activa</span>
+                    {% else %}
+                        <span class="badge rounded-pill bg-light text-secondary" style="font-weight: 500; padding: 0.5em 1em;">Inactiva</span>
+                    {% endif %}
+                </td>
+                <td class="py-3">
+                    <a href="{{ url_for('patients.detail', id=patient.id) }}" class="btn btn-sm btn-link text-decoration-none" style="color: #0F6E56;">Ver</a>
+                    <a href="{{ url_for('patients.edit_patient', id=patient.id) }}" class="btn btn-sm btn-link text-decoration-none text-muted">Editar</a>
+                </td>
+            </tr>
+            {% else %}
+            <tr>
+                <td colspan="6" class="text-center py-4 text-muted">No se encontraron pacientes.</td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+
+{% if pagination.pages > 1 %}
+<div class="d-flex justify-content-between align-items-center mt-4">
+    <div class="small fw-medium" style="color: #555;">
+        Mostrando {{ pagination.items|length }} de {{ pagination.total }}
+    </div>
+    <nav>
+        <ul class="pagination pagination-sm mb-0 shadow-sm" style="--bs-pagination-border-color: #f1f1f1;">
+            <li class="page-item {% if not pagination.has_prev %}disabled{% endif %}">
+                <a class="page-link border-0 fw-medium text-dark" href="{{ url_for('patients.index', page=pagination.prev_num, q=search) if pagination.has_prev else '#' }}">Anterior</a>
+            </li>
+            
+            {% for page_num in pagination.iter_pages(left_edge=1, right_edge=1, left_current=1, right_current=2) %}
+                {% if page_num %}
+                    {% if pagination.page == page_num %}
+                        <li class="page-item active"><a class="page-link border-0 rounded" style="background-color: #e2f4f1; color: #0F6E56; font-weight: 600;" href="#">{{ page_num }}</a></li>
+                    {% else %}
+                        <li class="page-item"><a class="page-link border-0 text-dark" href="{{ url_for('patients.index', page=page_num, q=search) }}">{{ page_num }}</a></li>
+                    {% endif %}
+                {% else %}
+                    <li class="page-item disabled"><span class="page-link border-0">…</span></li>
+                {% endif %}
+            {% endfor %}
+            
+            <li class="page-item {% if not pagination.has_next %}disabled{% endif %}">
+                <a class="page-link border-0 fw-medium text-dark" href="{{ url_for('patients.index', page=pagination.next_num, q=search) if pagination.has_next else '#' }}">Siguiente</a>
+            </li>
+        </ul>
+    </nav>
+</div>
+{% endif %}
+
+{% endblock %}

@@ -1,0 +1,115 @@
+{% extends 'base.html' %}
+{% block title %}Calendario · DentalSaaS{% endblock %}
+
+{% block extra_css %}
+<link href="https://cdn.jsdelivr.net/npm/fullcalendar@6.1.10/index.global.min.css" rel="stylesheet">
+{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-3">
+  <h5 class="fw-500 mb-0">Calendario de citas</h5>
+  <a href="{{ url_for('appointments.new_appointment') }}" class="btn btn-sm" style="background:#0F6E56;color:#fff">
+    <i class="ti ti-plus me-1"></i>Nueva cita
+  </a>
+</div>
+
+<div id="calendar"></div>
+
+{# Modal detalle de cita #}
+<div class="modal fade" id="apptModal" tabindex="-1">
+  <div class="modal-dialog">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h6 class="modal-title" id="modalTitle">Detalle de cita</h6>
+        <button class="btn-close" data-bs-dismiss="modal"></button>
+      </div>
+      <div class="modal-body" id="modalBody"></div>
+      <div class="modal-footer">
+        <select id="statusSelect" class="form-select form-select-sm w-auto">
+          <option value="scheduled">Programada</option>
+          <option value="confirmed">Confirmada</option>
+          <option value="completed">Completada</option>
+          <option value="cancelled">Cancelada</option>
+        </select>
+        <button id="btnSaveStatus" class="btn btn-sm"
+                style="background:#0F6E56;color:#fff">Guardar estado</button>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script src="https://cdn.jsdelivr.net/npm/fullcalendar@6.1.10/index.global.min.js"></script>
+<script>
+let currentApptId = null;
+const modal = new bootstrap.Modal(document.getElementById('apptModal'));
+
+// ── Inicializar FullCalendar ──────────────────────────
+const calendar = new FullCalendar.Calendar(
+  document.getElementById('calendar'), {
+    locale:         'es',
+    initialView:    'timeGridWeek',
+    customButtons: {
+      myToday: {
+        text: 'Hoy',
+        click: function() {
+          calendar.changeView('timeGridDay');
+          calendar.today();
+        }
+      }
+    },
+    headerToolbar:  { left:'prev,next myToday', center:'title', right:'dayGridMonth,timeGridWeek,timeGridDay' },
+    editable:       true,   // drag & drop activado
+    selectable:     true,
+    businessHours:  { daysOfWeek:[1,2,3,4,5], startTime:'08:00', endTime:'18:00' },
+
+    // Cargar eventos desde nuestra API
+    events: {
+      url:     '/appointments/api/events',
+      method:  'GET',
+      failure: () => alert('Error al cargar las citas')
+    },
+
+    // Click en evento → abrir modal
+    eventClick: (info) => {
+      currentApptId = info.event.id;
+      document.getElementById('modalTitle').textContent = info.event.title;
+      const props = info.event.extendedProps;
+      document.getElementById('modalBody').innerHTML = `
+        <p><strong>Estado:</strong> ${props.status}</p>
+        <p><strong>Inicio:</strong> ${info.event.start.toLocaleString('es')}</p>
+        <p><strong>Notas:</strong> ${props.notes || 'Sin notas'}</p>`;
+      document.getElementById('statusSelect').value = props.status;
+      modal.show();
+    },
+
+    // Drag & drop → actualizar en servidor
+    eventDrop: (info) => {
+      fetch(`/appointments/${info.event.id}/move`, {
+        method:  'POST',
+        headers: { 'Content-Type': 'application/json',
+                   'X-CSRFToken': '{{ csrf_token() }}' },
+        body:    JSON.stringify({ date_time: info.event.start.toISOString() })
+      }).then(r => r.json()).then(data => {
+        if (!data.success) { info.revert(); alert('No se pudo mover la cita'); }
+      });
+    }
+  }
+);
+calendar.render();
+
+// Guardar cambio de estado desde el modal
+document.getElementById('btnSaveStatus').addEventListener('click', () => {
+  const newStatus = document.getElementById('statusSelect').value;
+  fetch(`/appointments/${currentApptId}/status`, {
+    method:  'POST',
+    headers: { 'Content-Type': 'application/json',
+               'X-CSRFToken': '{{ csrf_token() }}' },
+    body:    JSON.stringify({ status: newStatus })
+  }).then(() => { modal.hide(); calendar.refetchEvents(); });
+});
+</script>
+{% endblock %}
+
+

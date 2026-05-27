@@ -1,0 +1,56 @@
+{# app/templates/patients/form.html #}
+{% extends 'base.html' %}
+{% block title %}{{ title }} · DentalSaaS{% endblock %}
+{% block content %}
+<div class="row justify-content-center">
+  <div class="col-lg-8">
+    <div class="d-flex align-items-center gap-2 mb-4">
+      <a href="{{ url_for('patients.index') }}" class="btn btn-sm btn-outline-secondary">
+        <i class="ti ti-arrow-left"></i>
+      </a>
+      <h5 class="mb-0">{{ title }}</h5>
+    </div>
+    <div class="card border-0 shadow-sm">
+      <div class="card-body p-4">
+        <form method="POST">
+          {{ form.hidden_tag() }}
+          <div class="row g-3">
+            <div class="col-md-6">
+              {{ form.first_name.label(class='form-label') }}
+              {{ form.first_name(class='form-control') }}
+            </div>
+            <div class="col-md-6">
+              {{ form.last_name.label(class='form-label') }}
+              {{ form.last_name(class='form-control') }}
+            </div>
+            <div class="col-md-6">
+              {{ form.phone.label(class='form-label') }}
+              {{ form.phone(class='form-control', placeholder='+591 7XXXXXXX') }}
+            </div>
+            <div class="col-md-6">
+              {{ form.email.label(class='form-label') }}
+              {{ form.email(class='form-control') }}
+            </div>
+            <div class="col-md-6">
+              {{ form.birth_date.label(class='form-label') }}
+              {{ form.birth_date(class='form-control') }}
+            </div>
+            <div class="col-12">
+              {{ form.allergies.label(class='form-label') }}
+              {{ form.allergies(class='form-control', rows=2, placeholder='Penicilina, látex...') }}
+            </div>
+            <div class="col-12">
+              {{ form.medical_notes.label(class='form-label') }}
+              {{ form.medical_notes(class='form-control', rows=4) }}
+            </div>
+            <div class="col-12 d-flex gap-2 justify-content-end">
+              <a href="{{ url_for('patients.index') }}" class="btn btn-outline-secondary">Cancelar</a>
+              {{ form.submit(class='btn', style='background:#0F6E56;color:#fff') }}
+            </div>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

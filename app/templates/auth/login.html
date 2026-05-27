@@ -1,0 +1,41 @@
+{% extends 'base.html' %}
+{% block title %}Iniciar sesión · DentalSaaS{% endblock %}
+
+{% block content %}
+<div class="login-wrapper">
+  <div class="login-card shadow-sm">
+    <div class="text-center mb-4">
+      <i class="ti ti-tooth" style="font-size:2.5rem;color:#0F6E56"></i>
+      <h4 class="mt-2 fw-500">DentalSaaS</h4>
+      <p class="text-muted small">Agenda odontológica</p>
+    </div>
+
+    <form method="POST">
+      {{ form.hidden_tag() }}  {# Token CSRF invisible — obligatorio #}
+
+      <div class="mb-3">
+        {{ form.email.label(class='form-label') }}
+        {{ form.email(class='form-control' + (' is-invalid' if form.email.errors else ''), placeholder='correo@ejemplo.com') }}
+        {% for error in form.email.errors %}
+          <div class="invalid-feedback">{{ error }}</div>
+        {% endfor %}
+      </div>
+
+      <div class="mb-3">
+        {{ form.password.label(class='form-label') }}
+        {{ form.password(class='form-control' + (' is-invalid' if form.password.errors else '')) }}
+        {% for error in form.password.errors %}
+          <div class="invalid-feedback">{{ error }}</div>
+        {% endfor %}
+      </div>
+
+      <div class="mb-3 form-check">
+        {{ form.remember(class='form-check-input') }}
+        {{ form.remember.label(class='form-check-label small') }}
+      </div>
+
+      {{ form.submit(class='btn w-100', style='background:#0F6E56;color:#fff') }}
+    </form>
+  </div>
+</div>
+{% endblock %}

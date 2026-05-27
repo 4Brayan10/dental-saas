@@ -1,0 +1,68 @@
+{% extends 'base.html' %}
+{% block title %}Nueva cita · DentalSaaS{% endblock %}
+{% block content %}
+<div class="row justify-content-center">
+<div class="col-lg-7">
+  <h5 class="mb-4">Nueva cita</h5>
+  <div class="card border-0 shadow-sm">
+  <div class="card-body p-4">
+  <form method="POST" id="apptForm">
+    {{ form.hidden_tag() }}
+
+    {# ── Búsqueda dinámica de paciente ──────────────── #}
+    <div class="mb-3">
+      <label class="form-label">Buscar paciente</label>
+      <input type="text" id="patientSearch" class="form-control"
+             placeholder="Escriba nombre o teléfono..." autocomplete="off">
+      <div id="patientResults" class="list-group mt-1 shadow-sm"
+           style="display:none;position:absolute;z-index:9999;width:calc(100% - 2rem)"></div>
+      {{ form.patient_id(class='d-none') }}
+      <div id="selectedPatient" class="mt-2 d-none">
+        <span class="badge" style="background:#EEE6FB;color:#5534A5;font-size:12px">
+          <i class="ti ti-user me-1"></i>
+          <span id="selectedName"></span>
+          <button type="button" onclick="clearPatient()"
+                  class="btn-close btn-close-sm ms-2"></button>
+        </span>
+      </div>
+    </div>
+
+    <div class="row g-3">
+      <div class="col-md-6">
+        {{ form.dentist_id.label(class='form-label') }}
+        {{ form.dentist_id(class='form-select') }}
+      </div>
+      <div class="col-md-6">
+        {{ form.treatment_type.label(class='form-label') }}
+        {{ form.treatment_type(class='form-select', id='treatmentSelect') }}
+      </div>
+      <div class="col-md-6">
+        {{ form.date_time.label(class='form-label') }}
+        {{ form.date_time(class='form-control', id='dateTimeInput') }}
+      </div>
+      <div class="col-md-6">
+        {{ form.duration_min.label(class='form-label') }}
+        {{ form.duration_min(class='form-select', id='durationSelect') }}
+        {# Preview de hora de fin calculada dinámicamente #}
+        <small id="endTimePreview" class="text-muted"></small>
+      </div>
+      {# Notas extra — visible solo para algunos tratamientos #}
+      <div class="col-12" id="notesSection">
+        {{ form.notes.label(class='form-label') }}
+        {{ form.notes(class='form-control', rows=3) }}
+      </div>
+      <div class="col-12 d-flex justify-content-end gap-2">
+        <a href="{{ url_for('appointments.calendar') }}"
+           class="btn btn-outline-secondary">Cancelar</a>
+        {{ form.submit(class='btn', style='background:#5534A5;color:#fff') }}
+      </div>
+    </div>
+  </form>
+  </div></div>
+</div></div>
+{% endblock %}
+
+{% block extra_js %}
+<script id="patientsJson" type="application/json">{{ patients_json | safe }}</script>
+<script src="{{ url_for('static', filename='js/appointment-form.js') }}"></script>
+{% endblock %}
